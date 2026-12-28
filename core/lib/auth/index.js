@@ -25,7 +25,7 @@ module.exports = {
           return done(null, json.access_token)
         } else {
           let err = new Error(`Gateway Authentication Failed`)
-          err.creds = `${client_id}:${client_secret}`
+          err.client_id = client_id
           err.body = response.rawBody
           err.statusCode = response.statusCode || 500
           throw err
