@@ -70,11 +70,8 @@ module.exports = {
       throw new ForbiddenError()
     }
 
-    let found
-    for (let order = 0; order < permissions.length && !found; order++) {
-      const perm = permissions[order]
-      found = (model.acl.indexOf(perm?.value) === -1)
-    }
+    const acl = model.acl.map(value => String(value).toLowerCase())
+    const found = permissions.some(perm => acl.includes(String(perm?.value).toLowerCase()))
 
     if (!found) {
       throw new ForbiddenError()

@@ -28,6 +28,7 @@ module.exports = function (options) {
           ACL.ensureAllowed(toCheck)
           return next()
         })
+        .catch(err => res.sendError(err))
     } catch (err) {
       return res.sendError(err)
     }
