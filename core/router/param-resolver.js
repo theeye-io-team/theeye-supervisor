@@ -4,6 +4,16 @@ const Customer = require('../entity/customer').Entity
 const isMongoId = require('validator/lib/isMongoId')
 const { ClientError, ServerError } = require('../lib/error-handler')
 
+// a resource is visible only from its own organization.
+// routes validated by secret have neither customer nor session
+const belongsToSessionCustomer = (resource, req) => {
+  const customer = (req.customer || req.session?.customer)
+  const owner = (resource.customer_id || resource.customer)
+  if (!customer || !owner) { return true }
+
+  return String(owner._id || owner) === String(customer._id || customer.id)
+}
+
 module.exports = {
   idToEntityByCustomer (options) {
     options||(options={})
@@ -146,7 +156,7 @@ module.exports = {
           return next(err);
         }
 
-        if (!resource) {
+        if (!resource || !belongsToSessionCustomer(resource, req)) {
           if (options.required) {
             return res.send(404, options.param + ' not found')
           }
